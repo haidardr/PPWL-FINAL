@@ -4,23 +4,25 @@
 <section class="page-section">
   <div class="container">
     <h1>Education</h1>
-    <div class="education-card">
-      <h3>Universitas Gadjah Mada</h3>
-      <p class="education-year">
-        2025 - Present
-      </p>
-      <p>
-        Software Engineering Technology
-      </p>
-    </div>
-    <div class="education-card">
-      <h3>SMAN 1 WATES</h3>
-      <p class="education-year">
-        2021 - 2024
-      </p>
-      <p>
-        MIPA
-      </p>
+    <div class="education-timeline">
+      <article class="education-card">
+        <div class="education-header">
+          <div>
+            <h3>Universitas Gadjah Mada</h3>
+            <p class="education-program">Software Engineering Technology</p>
+          </div>
+          <span class="education-year">2025 - Present</span>
+        </div>
+      </article>
+      <article class="education-card">
+        <div class="education-header">
+          <div>
+            <h3>SMAN 1 WATES</h3>
+            <p class="education-program">MIPA</p>
+          </div>
+          <span class="education-year">2021 - 2024</span>
+        </div>
+      </article>
     </div>
   </div>
 </section>
