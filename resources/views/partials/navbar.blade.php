@@ -2,7 +2,7 @@
   <div class="container nav-container">
 
     <a href="{{ route('home') }}" class="logo">
-      PPWL
+      PORTOFOLIO
     </a>
 
     <ul class="nav-menu">

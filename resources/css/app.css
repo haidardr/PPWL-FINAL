@@ -155,16 +155,7 @@ a {
     letter-spacing: -0.02em;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     flex-shrink: 0;
-}
-
-.logo::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background-color: var(--color-primary);
 }
 
 .nav-menu {
