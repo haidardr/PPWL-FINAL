@@ -22,7 +22,7 @@
         untuk menciptakan tampilan website yang menarik sekaligus
         fungsional.
       </p>
-      <a href="{{ route('projects') }}" class="btn">
+      <a href="{{ route('projects.index') }}" class="btn">
         Lihat Project Saya
       </a>
     </div>

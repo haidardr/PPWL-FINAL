@@ -29,8 +29,8 @@
       </li>
 
       <li>
-        <a href="{{ route('projects') }}"
-          class="{{ request()->routeIs('projects') ? 'active' : '' }}">
+        <a href="{{ route('projects.index') }}"
+          class="{{ request()->routeIs('projects.*') ? 'active' : '' }}">
           Projects
         </a>
       </li>
