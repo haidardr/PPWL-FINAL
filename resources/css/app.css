@@ -302,6 +302,90 @@ a {
     margin-bottom: 16px;
 }
 
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.project-link {
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.project-link:hover {
+    color: var(--primary-color);
+}
+
+.project-date {
+    display: block;
+    margin-top: 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.project-detail .project-description {
+    margin-top: 16px;
+}
+
+.project-actions {
+    margin-top: 24px;
+}
+
+.project-form {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    padding: 28px;
+    max-width: 640px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.15);
+    background: rgba(255, 255, 255, 0.8);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.form-error {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.btn-secondary {
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--text-main);
+}
+
 /* =========================================================================
    SKILLS & EDUCATION
    ========================================================================= */

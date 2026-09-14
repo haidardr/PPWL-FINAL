@@ -1,0 +1,57 @@
+@extends('layouts.app')
+@section('title', 'Tambah Project - My Portfolio')
+@section('content')
+<section class="page-section">
+  <div class="container">
+    <h1>Tambah Project</h1>
+    <form action="{{ route('projects.store') }}" method="POST" class="project-form">
+      @csrf
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value="{{ old('title') }}"
+          required
+        >
+        @error('title')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          rows="5"
+          required
+        >{{ old('description') }}</textarea>
+        @error('description')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <div class="form-group">
+        <label for="tech">Tech Stack (opsional)</label>
+        <input
+          type="text"
+          id="tech"
+          name="tech"
+          value="{{ old('tech') }}"
+          placeholder="Contoh: Laravel · PHP · MySQL"
+        >
+        @error('tech')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn">Simpan</button>
+        <a href="{{ route('projects.index') }}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</section>
+@endsection
