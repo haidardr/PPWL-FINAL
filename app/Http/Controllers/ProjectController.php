@@ -10,11 +10,44 @@ class ProjectController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $projects = Project::all();
+        $selectedAuthor = $request->input('author');
+        $search = $request->input('search');
 
-        return view('projects.index', compact('projects'));
+        $query = Project::query();
+
+        if ($selectedAuthor) {
+            $query->where('author', $selectedAuthor);
+        }
+
+        if ($search) {
+            $query->where('title', 'like', '%' . $search . '%');
+        }
+
+        $projects = $query->get();
+        $latestProjects = Project::latest('id')->take(5)->get();
+        $authors = Project::select('author')
+            ->distinct()
+            ->whereNotNull('author')
+            ->orderBy('author')
+            ->pluck('author');
+
+        $stats = [
+            'total' => $projects->count(),
+            'total_price' => $projects->sum('price'),
+            'max_price' => $projects->max('price') ?? 0,
+            'min_price' => $projects->min('price') ?? 0,
+        ];
+
+        return view('projects.index', compact(
+            'projects',
+            'latestProjects',
+            'authors',
+            'selectedAuthor',
+            'search',
+            'stats'
+        ));
     }
 
     /**
@@ -31,14 +64,18 @@ class ProjectController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|max:200',
-            'description' => 'required',
-            'tech' => 'nullable|max:200',
+            'title' => 'required|string|min:5|max:200',
+            'description' => 'required|string|min:10',
+            'tech' => 'nullable|string|max:200',
+            'author' => 'required|string|max:120',
+            'price' => 'required|integer|min:0',
         ]);
 
         Project::create($validated);
 
-        return redirect()->route('projects.index');
+        return redirect()
+            ->route('projects.index')
+            ->with('success', 'Project berhasil ditambahkan.');
     }
 
     /**
@@ -56,7 +93,9 @@ class ProjectController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $project = Project::findOrFail($id);
+
+        return view('projects.edit', compact('project'));
     }
 
     /**
@@ -64,7 +103,20 @@ class ProjectController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $validated = $request->validate([
+            'title' => 'required|string|min:5|max:200',
+            'description' => 'required|string|min:10',
+            'tech' => 'nullable|string|max:200',
+            'author' => 'required|string|max:120',
+            'price' => 'required|integer|min:0',
+        ]);
+
+        $project = Project::findOrFail($id);
+        $project->update($validated);
+
+        return redirect()
+            ->route('projects.index')
+            ->with('success', 'Project berhasil diperbarui.');
     }
 
     /**
@@ -72,6 +124,11 @@ class ProjectController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $project = Project::findOrFail($id);
+        $project->delete();
+
+        return redirect()
+            ->route('projects.index')
+            ->with('success', 'Project berhasil dihapus.');
     }
 }
