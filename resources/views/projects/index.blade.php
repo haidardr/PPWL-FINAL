@@ -8,28 +8,126 @@
       <a href="{{ route('projects.create') }}" class="btn">Tambah Project</a>
     </div>
 
-    @if(count($projects) > 0)
-      <div class="projects">
-        @foreach($projects as $project)
-          <div class="project-card">
-            <h2>
-              <a href="{{ route('projects.show', $project->id) }}" class="project-link">
-                {{ $project->title }}
+    @if (session('success'))
+      <div class="alert-success">{{ session('success') }}</div>
+    @endif
+
+    <div class="latest-section">
+      <h2>5 Project Terbaru</h2>
+      <div class="latest-grid">
+        @forelse ($latestProjects as $latest)
+          <div class="project-card latest-card">
+            <h3>
+              <a href="{{ route('projects.show', $latest->id) }}" class="project-link">
+                {{ $latest->title }}
               </a>
-            </h2>
-            <p>{{ $project->description }}</p>
-            @if($project->tech)
-              <div class="project-tech">
-                {{ $project->tech }}
-              </div>
-            @endif
-            <small class="project-date">Tanggal: {{ $project->created_at }}</small>
+            </h3>
+            <p class="latest-meta">{{ $latest->author }}</p>
+            <div class="project-tech">Rp {{ number_format($latest->price, 0, ',', '.') }}</div>
           </div>
-        @endforeach
+        @empty
+          <p>Belum ada project terbaru.</p>
+        @endforelse
+      </div>
+    </div>
+
+    <form action="{{ route('projects.index') }}" method="GET" class="filter-bar">
+      <div class="filter-group">
+        <label for="author">Filter Penulis</label>
+        <select name="author" id="author" onchange="this.form.submit()">
+          <option value="">Semua Penulis</option>
+          @foreach ($authors as $author)
+            <option value="{{ $author }}" {{ $selectedAuthor === $author ? 'selected' : '' }}>
+              {{ $author }}
+            </option>
+          @endforeach
+        </select>
+      </div>
+
+      <div class="search-group">
+        <label for="search">Cari Judul</label>
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            name="search"
+            id="search"
+            value="{{ $search }}"
+            placeholder="Cari judul project..."
+          >
+          <button type="submit" class="btn">Cari</button>
+          @if ($selectedAuthor || $search)
+            <a href="{{ route('projects.index') }}" class="btn btn-secondary">Reset</a>
+          @endif
+        </div>
+      </div>
+    </form>
+
+    @if ($projects->isEmpty())
+      <div class="empty-state">
+        <p>Project tidak ditemukan.</p>
       </div>
     @else
-      <p>Belum ada data project.</p>
+      <div class="table-wrap">
+        <table class="projects-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Judul</th>
+              <th>Penulis</th>
+              <th>Tech</th>
+              <th>Harga</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($projects as $index => $project)
+              <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>
+                  <a href="{{ route('projects.show', $project->id) }}" class="project-link">
+                    <strong>{{ $project->title }}</strong>
+                  </a>
+                </td>
+                <td>{{ $project->author }}</td>
+                <td>{{ $project->tech ?? '-' }}</td>
+                <td>Rp {{ number_format($project->price, 0, ',', '.') }}</td>
+                <td class="table-actions">
+                  <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-sm">Edit</a>
+                  <form
+                    action="{{ route('projects.destroy', $project->id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Yakin ingin menghapus project ini?')"
+                  >
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
     @endif
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Project</span>
+        <strong class="stat-value">{{ $stats['total'] }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Harga</span>
+        <strong class="stat-value">Rp {{ number_format($stats['total_price'], 0, ',', '.') }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Harga Tertinggi</span>
+        <strong class="stat-value">Rp {{ number_format($stats['max_price'], 0, ',', '.') }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Harga Terendah</span>
+        <strong class="stat-value">Rp {{ number_format($stats['min_price'], 0, ',', '.') }}</strong>
+      </div>
+    </div>
   </div>
 </section>
 @endsection

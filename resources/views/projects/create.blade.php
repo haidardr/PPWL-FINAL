@@ -21,6 +21,35 @@
       </div>
 
       <div class="form-group">
+        <label for="author">Penulis</label>
+        <input
+          type="text"
+          id="author"
+          name="author"
+          value="{{ old('author') }}"
+          required
+        >
+        @error('author')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <div class="form-group">
+        <label for="price">Harga (Rp)</label>
+        <input
+          type="number"
+          id="price"
+          name="price"
+          min="0"
+          value="{{ old('price', 0) }}"
+          required
+        >
+        @error('price')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <div class="form-group">
         <label for="description">Description</label>
         <textarea
           id="description"
