@@ -33,9 +33,9 @@
 
     <form action="{{ route('projects.index') }}" method="GET" class="filter-bar">
       <div class="filter-group">
-        <label for="author">Filter Penulis</label>
+        <label for="author">Filter Klien</label>
         <select name="author" id="author" onchange="this.form.submit()">
-          <option value="">Semua Penulis</option>
+          <option value="">Semua Klien</option>
           @foreach ($authors as $author)
             <option value="{{ $author }}" {{ $selectedAuthor === $author ? 'selected' : '' }}>
               {{ $author }}
@@ -73,7 +73,7 @@
             <tr>
               <th>No</th>
               <th>Judul</th>
-              <th>Penulis</th>
+              <th>Klien</th>
               <th>Tech</th>
               <th>Harga</th>
               <th>Aksi</th>

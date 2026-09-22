@@ -23,7 +23,7 @@
       </div>
 
       <div class="form-group">
-        <label for="author">Penulis</label>
+        <label for="author">Klien</label>
         <input
           type="text"
           id="author"

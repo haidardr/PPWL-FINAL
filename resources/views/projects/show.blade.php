@@ -6,7 +6,7 @@
     <div class="project-card project-detail">
       <h1>{{ $project->title }}</h1>
       <small class="project-date">
-        Penulis: {{ $project->author }} · Tanggal: {{ $project->created_at }}
+        Klien: {{ $project->author }} · Tanggal: {{ $project->created_at }}
       </small>
       <div class="project-tech">
         Rp {{ number_format($project->price, 0, ',', '.') }}

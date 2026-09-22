@@ -21,7 +21,7 @@
       </div>
 
       <div class="form-group">
-        <label for="author">Penulis</label>
+        <label for="author">Klien</label>
         <input
           type="text"
           id="author"
@@ -41,7 +41,8 @@
           id="price"
           name="price"
           min="0"
-          value="{{ old('price', 0) }}"
+          value="{{ old('price') }}"
+          placeholder="0"
           required
         >
         @error('price')

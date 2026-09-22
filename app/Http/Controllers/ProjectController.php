@@ -58,18 +58,27 @@ class ProjectController extends Controller
         return view('projects.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    private function validateProject(Request $request): array
     {
-        $validated = $request->validate([
+        if (is_string($request->input('price')) && preg_match('/^\d+$/', $request->input('price'))) {
+            $request->merge(['price' => (string) (int) $request->input('price')]);
+        }
+
+        return $request->validate([
             'title' => 'required|string|min:5|max:200',
             'description' => 'required|string|min:10',
             'tech' => 'nullable|string|max:200',
             'author' => 'required|string|max:120',
             'price' => 'required|integer|min:0',
         ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $validated = $this->validateProject($request);
 
         Project::create($validated);
 
@@ -103,13 +112,7 @@ class ProjectController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|min:5|max:200',
-            'description' => 'required|string|min:10',
-            'tech' => 'nullable|string|max:200',
-            'author' => 'required|string|max:120',
-            'price' => 'required|integer|min:0',
-        ]);
+        $validated = $this->validateProject($request);
 
         $project = Project::findOrFail($id);
         $project->update($validated);
