@@ -10,5 +10,7 @@ class Project extends Model
         'title',
         'description',
         'tech',
+        'author',
+        'price',
     ];
 }
