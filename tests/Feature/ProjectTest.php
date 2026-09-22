@@ -3,12 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use Database\Seeders\ProjectSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ProjectTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_seeder_creates_20_projects(): void
+    {
+        $this->seed(ProjectSeeder::class);
+
+        $this->assertDatabaseCount('projects', 20);
+    }
 
     public function test_portfolio_pages_return_ok(): void
     {
@@ -19,42 +27,106 @@ class ProjectTest extends TestCase
         $this->get(route('projects.create'))->assertOk();
     }
 
-    public function test_projects_index_and_show_display_project(): void
+    public function test_projects_index_displays_latest_five_and_stats(): void
     {
-        $project = Project::create([
-            'title' => 'Website Portfolio',
-            'description' => 'Deskripsi project portfolio.',
-            'tech' => 'Laravel · PHP',
-        ]);
+        $this->seed(ProjectSeeder::class);
 
         $this->get(route('projects.index'))
             ->assertOk()
-            ->assertSee('Website Portfolio');
-
-        $this->get(route('projects.show', $project->id))
-            ->assertOk()
-            ->assertSee('Website Portfolio')
-            ->assertSee('Deskripsi project portfolio.');
+            ->assertSee('5 Project Terbaru')
+            ->assertSee('Sistem Pengaduan Fasilitas Kampus')
+            ->assertSee('Total Project')
+            ->assertSee('Rp 6.500.000')
+            ->assertSee('Rp 1.200.000');
     }
 
-    public function test_store_creates_project_and_redirects(): void
+    public function test_projects_can_be_filtered_by_author_and_searched(): void
     {
-        $response = $this->post(route('projects.store'), [
-            'title' => 'Project Baru',
-            'description' => 'Deskripsi project baru.',
+        Project::create([
+            'title' => 'Portal Berita Kampus',
+            'description' => 'Portal informasi mahasiswa berbasis Laravel.',
             'tech' => 'Laravel',
+            'author' => 'Nadia Putri',
+            'price' => 3000000,
+        ]);
+
+        Project::create([
+            'title' => 'Aplikasi Kasir Toko',
+            'description' => 'Aplikasi kasir ringan untuk transaksi harian.',
+            'tech' => 'PHP',
+            'author' => 'Bima Sakti',
+            'price' => 4500000,
+        ]);
+
+        $this->get(route('projects.index', ['author' => 'Nadia Putri']))
+            ->assertOk()
+            ->assertSee('Portal Berita Kampus')
+            ->assertViewHas('projects', fn ($projects) => $projects->count() === 1 && $projects->first()->title === 'Portal Berita Kampus');
+
+        $this->get(route('projects.index', ['search' => 'Kasir']))
+            ->assertOk()
+            ->assertSee('Aplikasi Kasir Toko')
+            ->assertSee('value="Kasir"', false)
+            ->assertViewHas('projects', fn ($projects) => $projects->count() === 1 && $projects->first()->title === 'Aplikasi Kasir Toko');
+
+        $this->get(route('projects.index', ['search' => 'TidakAdaProjectIni']))
+            ->assertOk()
+            ->assertSee('Project tidak ditemukan.')
+            ->assertSee('value="TidakAdaProjectIni"', false);
+    }
+
+    public function test_store_validates_min_lengths_and_creates_project_with_flash(): void
+    {
+        $this->post(route('projects.store'), [
+            'title' => 'Abc',
+            'description' => 'Pendek',
+            'author' => 'Haidar',
+            'price' => 100000,
+        ])->assertSessionHasErrors(['title', 'description']);
+
+        $response = $this->post(route('projects.store'), [
+            'title' => 'Project Baru Keren',
+            'description' => 'Deskripsi project baru yang cukup panjang.',
+            'tech' => 'Laravel',
+            'author' => 'Haidar Daffa',
+            'price' => 2500000,
         ]);
 
         $response->assertRedirect(route('projects.index'));
-        $this->assertDatabaseHas('projects', [
-            'title' => 'Project Baru',
-        ]);
+        $response->assertSessionHas('success', 'Project berhasil ditambahkan.');
+        $this->assertDatabaseHas('projects', ['title' => 'Project Baru Keren']);
     }
 
-    public function test_store_validates_required_fields(): void
+    public function test_edit_update_and_destroy_work_with_flash_messages(): void
     {
-        $response = $this->post(route('projects.store'), []);
+        $project = Project::create([
+            'title' => 'Project Awal',
+            'description' => 'Deskripsi awal project untuk pengujian.',
+            'tech' => 'Laravel',
+            'author' => 'Haidar Daffa',
+            'price' => 1500000,
+        ]);
 
-        $response->assertSessionHasErrors(['title', 'description']);
+        $this->get(route('projects.edit', $project->id))
+            ->assertOk()
+            ->assertSee('Project Awal');
+
+        $this->put(route('projects.update', $project->id), [
+            'title' => 'Project Diperbarui',
+            'description' => 'Deskripsi baru setelah diperbarui.',
+            'tech' => 'Laravel · Vite',
+            'author' => 'Haidar Daffa',
+            'price' => 2000000,
+        ])
+            ->assertRedirect(route('projects.index'))
+            ->assertSessionHas('success', 'Project berhasil diperbarui.');
+
+        $this->assertDatabaseHas('projects', ['title' => 'Project Diperbarui']);
+
+        $this->delete(route('projects.destroy', $project->id))
+            ->assertRedirect(route('projects.index'))
+            ->assertSessionHas('success', 'Project berhasil dihapus.');
+
+        $this->assertDatabaseMissing('projects', ['id' => $project->id]);
     }
 }
