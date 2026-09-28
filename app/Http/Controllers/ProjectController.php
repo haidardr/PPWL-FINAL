@@ -13,6 +13,7 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $selectedAuthor = $request->input('author');
+        $selectedStatus = $request->input('status');
         $search = $request->input('search');
 
         $query = Project::query();
@@ -21,17 +22,24 @@ class ProjectController extends Controller
             $query->where('author', $selectedAuthor);
         }
 
+        if ($selectedStatus === 'published') {
+            $query->published();
+        } elseif ($selectedStatus === 'draft') {
+            $query->where('status', 'draft');
+        }
+
         if ($search) {
-            $query->where('title', 'like', '%' . $search . '%');
+            $query->search($search);
         }
 
         $projects = $query->get();
-        $latestProjects = Project::latest('id')->take(5)->get();
+        $latestProjects = Project::published()->latest('id')->take(5)->get();
         $authors = Project::select('author')
             ->distinct()
             ->whereNotNull('author')
             ->orderBy('author')
             ->pluck('author');
+        $trashedCount = Project::onlyTrashed()->count();
 
         $stats = [
             'total' => $projects->count(),
@@ -45,7 +53,9 @@ class ProjectController extends Controller
             'latestProjects',
             'authors',
             'selectedAuthor',
+            'selectedStatus',
             'search',
+            'trashedCount',
             'stats'
         ));
     }
@@ -70,6 +80,7 @@ class ProjectController extends Controller
             'tech' => 'nullable|string|max:200',
             'author' => 'required|string|max:120',
             'price' => 'required|integer|min:0',
+            'status' => 'required|in:draft,published',
         ]);
     }
 
@@ -123,7 +134,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage (soft delete).
      */
     public function destroy(string $id)
     {
@@ -132,6 +143,42 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.index')
-            ->with('success', 'Project berhasil dihapus.');
+            ->with('success', 'Project dipindahkan ke Trash.');
+    }
+
+    /**
+     * Display soft-deleted projects.
+     */
+    public function trash()
+    {
+        $projects = Project::onlyTrashed()->latest('deleted_at')->get();
+
+        return view('projects.trash', compact('projects'));
+    }
+
+    /**
+     * Restore a soft-deleted project.
+     */
+    public function restore(string $id)
+    {
+        $project = Project::onlyTrashed()->findOrFail($id);
+        $project->restore();
+
+        return redirect()
+            ->route('projects.trash')
+            ->with('success', 'Project berhasil dipulihkan.');
+    }
+
+    /**
+     * Permanently delete a soft-deleted project.
+     */
+    public function forceDelete(string $id)
+    {
+        $project = Project::onlyTrashed()->findOrFail($id);
+        $project->forceDelete();
+
+        return redirect()
+            ->route('projects.trash')
+            ->with('success', 'Project dihapus permanen.');
     }
 }
