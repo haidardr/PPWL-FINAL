@@ -77,6 +77,17 @@
         @enderror
       </div>
 
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="published" {{ old('status', 'published') === 'published' ? 'selected' : '' }}>Published</option>
+          <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>Draft</option>
+        </select>
+        @error('status')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
       <div class="form-actions">
         <button type="submit" class="btn">Simpan</button>
         <a href="{{ route('projects.index') }}" class="btn btn-secondary">Batal</a>
