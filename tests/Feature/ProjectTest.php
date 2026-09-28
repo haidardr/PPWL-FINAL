@@ -90,6 +90,7 @@ class ProjectTest extends TestCase
             'tech' => 'Laravel',
             'author' => 'Haidar Daffa',
             'price' => 2500000,
+            'status' => 'published',
         ]);
 
         $response->assertRedirect(route('projects.index'));
@@ -117,16 +118,73 @@ class ProjectTest extends TestCase
             'tech' => 'Laravel · Vite',
             'author' => 'Haidar Daffa',
             'price' => 2000000,
+            'status' => 'draft',
         ])
             ->assertRedirect(route('projects.index'))
             ->assertSessionHas('success', 'Project berhasil diperbarui.');
 
-        $this->assertDatabaseHas('projects', ['title' => 'Project Diperbarui']);
+        $this->assertDatabaseHas('projects', ['title' => 'Project Diperbarui', 'status' => 'draft']);
 
         $this->delete(route('projects.destroy', $project->id))
             ->assertRedirect(route('projects.index'))
-            ->assertSessionHas('success', 'Project berhasil dihapus.');
+            ->assertSessionHas('success', 'Project dipindahkan ke Trash.');
+
+        $this->assertSoftDeleted('projects', ['id' => $project->id]);
+    }
+
+    public function test_trash_restore_and_force_delete_work(): void
+    {
+        $project = Project::create([
+            'title' => '  Project Dengan Spasi  ',
+            'description' => 'Deskripsi project untuk pengujian trash dan observer.',
+            'author' => 'Haidar Daffa',
+            'price' => 1000000,
+            'status' => 'published',
+        ]);
+
+        $this->assertSame('Project Dengan Spasi', $project->title);
+
+        $project->delete();
+
+        $this->get(route('projects.trash'))
+            ->assertOk()
+            ->assertSee('Project Dengan Spasi');
+
+        $this->patch(route('projects.restore', $project->id))
+            ->assertRedirect(route('projects.trash'))
+            ->assertSessionHas('success', 'Project berhasil dipulihkan.');
+
+        $this->assertNotSoftDeleted('projects', ['id' => $project->id]);
+
+        $project->delete();
+
+        $this->delete(route('projects.force-delete', $project->id))
+            ->assertRedirect(route('projects.trash'))
+            ->assertSessionHas('success', 'Project dihapus permanen.');
 
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
+    }
+
+    public function test_eloquent_scopes_filter_published_search_and_today(): void
+    {
+        Project::create([
+            'title' => 'Laravel Published',
+            'description' => 'Project yang sudah dipublikasikan.',
+            'author' => 'Haidar Daffa',
+            'price' => 1000000,
+            'status' => 'published',
+        ]);
+
+        Project::create([
+            'title' => 'Laravel Draft',
+            'description' => 'Project yang masih berupa draft.',
+            'author' => 'Haidar Daffa',
+            'price' => 1000000,
+            'status' => 'draft',
+        ]);
+
+        $this->assertSame(1, Project::published()->count());
+        $this->assertSame(2, Project::search('Laravel')->count());
+        $this->assertSame(2, Project::today()->count());
     }
 }
