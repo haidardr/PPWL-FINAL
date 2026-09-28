@@ -23,7 +23,7 @@
             <tr>
               <th>No</th>
               <th>Judul</th>
-              <th>Penulis</th>
+              <th>Klien</th>
               <th>Status</th>
               <th>Dihapus Pada</th>
               <th>Aksi</th>
