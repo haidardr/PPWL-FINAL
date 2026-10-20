@@ -12,6 +12,8 @@ class ProjectSeeder extends Seeder
      */
     public function run(): void
     {
+        Project::truncate();
+
         $projects = [
             [
                 'title' => 'Website Portfolio Pribadi',
