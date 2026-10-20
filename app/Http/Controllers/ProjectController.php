@@ -15,6 +15,11 @@ class ProjectController extends Controller
         $selectedAuthor = $request->input('author');
         $selectedStatus = $request->input('status');
         $search = $request->input('search');
+        $perPage = (int) $request->input('per_page', 10);
+
+        if (! in_array($perPage, [5, 10, 25], true)) {
+            $perPage = 10;
+        }
 
         $query = Project::query();
 
@@ -32,7 +37,19 @@ class ProjectController extends Controller
             $query->search($search);
         }
 
-        $projects = $query->get();
+        $stats = [
+            'total' => (clone $query)->count(),
+            'total_price' => (clone $query)->sum('price'),
+            'max_price' => (clone $query)->max('price') ?? 0,
+            'min_price' => (clone $query)->min('price') ?? 0,
+        ];
+
+        $projects = $query
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate($perPage)
+            ->withQueryString();
+
         $latestProjects = Project::published()->latest('id')->take(5)->get();
         $authors = Project::select('author')
             ->distinct()
@@ -41,13 +58,6 @@ class ProjectController extends Controller
             ->pluck('author');
         $trashedCount = Project::onlyTrashed()->count();
 
-        $stats = [
-            'total' => $projects->count(),
-            'total_price' => $projects->sum('price'),
-            'max_price' => $projects->max('price') ?? 0,
-            'min_price' => $projects->min('price') ?? 0,
-        ];
-
         return view('projects.index', compact(
             'projects',
             'latestProjects',
@@ -55,6 +65,7 @@ class ProjectController extends Controller
             'selectedAuthor',
             'selectedStatus',
             'search',
+            'perPage',
             'trashedCount',
             'stats'
         ));
