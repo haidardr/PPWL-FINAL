@@ -781,6 +781,61 @@ a {
     box-shadow: none;
 }
 
+.pagination-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.pagination-info {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+.pagination-links nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagination-links svg {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.pagination-links a,
+.pagination-links span[aria-current="page"] > span,
+.pagination-links span[aria-disabled="true"] > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--text-main);
+}
+
+.pagination-links span[aria-current="page"] > span {
+    background: var(--primary-color);
+    color: #ffffff;
+    border-color: var(--primary-color);
+}
+
+.pagination-links p {
+    display: none;
+}
+
 /* =========================================================================
    STATUS BADGES (PERTEMUAN 7)
    ========================================================================= */

@@ -58,6 +58,15 @@
         </select>
       </div>
 
+      <div class="filter-group">
+        <label for="per_page">Per Halaman</label>
+        <select name="per_page" id="per_page" onchange="this.form.submit()">
+          @foreach ([5, 10, 25] as $size)
+            <option value="{{ $size }}" {{ $perPage === $size ? 'selected' : '' }}>{{ $size }}</option>
+          @endforeach
+        </select>
+      </div>
+
       <div class="search-group">
         <label for="search">Cari Judul</label>
         <div class="search-input-wrap">
@@ -69,7 +78,7 @@
             placeholder="Cari judul project..."
           >
           <button type="submit" class="btn">Cari</button>
-          @if ($selectedAuthor || $selectedStatus || $search)
+          @if ($selectedAuthor || $selectedStatus || $search || $perPage !== 10)
             <a href="{{ route('projects.index') }}" class="btn btn-secondary">Reset</a>
           @endif
         </div>
@@ -97,7 +106,7 @@
           <tbody>
             @foreach ($projects as $index => $project)
               <tr>
-                <td>{{ $index + 1 }}</td>
+                <td>{{ $projects->firstItem() + $index }}</td>
                 <td>
                   <a href="{{ route('projects.show', $project->id) }}" class="project-link">
                     <strong>{{ $project->title }}</strong>
@@ -123,6 +132,17 @@
             @endforeach
           </tbody>
         </table>
+      </div>
+
+      <div class="pagination-wrap">
+        <div class="pagination-info">
+          Halaman : {{ $projects->currentPage() }} <br>
+          Jumlah Data : {{ $projects->total() }} <br>
+          Data Per Halaman : {{ $projects->perPage() }}
+        </div>
+        <div class="pagination-links">
+          {{ $projects->links() }}
+        </div>
       </div>
     @endif
 
