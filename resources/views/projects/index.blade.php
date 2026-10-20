@@ -136,9 +136,9 @@
 
       <div class="pagination-wrap">
         <div class="pagination-info">
-          Halaman : {{ $projects->currentPage() }} <br>
-          Jumlah Data : {{ $projects->total() }} <br>
-          Data Per Halaman : {{ $projects->perPage() }}
+          <span class="pagination-info-item">Halaman : {{ $projects->currentPage() }}</span>
+          <span class="pagination-info-item">Jumlah Data : {{ $projects->total() }}</span>
+          <span class="pagination-info-item">Data Per Halaman : {{ $projects->perPage() }}</span>
         </div>
         <div class="pagination-links">
           {{ $projects->links() }}
