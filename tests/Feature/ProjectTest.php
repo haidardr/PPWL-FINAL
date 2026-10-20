@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProjectSeeder;
+use Database\Seeders\RandomProjectSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -186,5 +188,39 @@ class ProjectTest extends TestCase
         $this->assertSame(1, Project::published()->count());
         $this->assertSame(2, Project::search('Laravel')->count());
         $this->assertSame(2, Project::today()->count());
+    }
+
+    public function test_random_seeder_and_database_seeder_create_45_projects(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseCount('projects', 45);
+    }
+
+    public function test_pagination_page_size_numbering_and_query_persistence(): void
+    {
+        $this->seed(RandomProjectSeeder::class);
+
+        $this->get(route('projects.index'))
+            ->assertOk()
+            ->assertSee('Halaman : 1')
+            ->assertSee('Jumlah Data : 25')
+            ->assertSee('Data Per Halaman : 10')
+            ->assertViewHas('projects', fn ($paginator) => $paginator->count() === 10 && $paginator->firstItem() === 1);
+
+        $this->get(route('projects.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Halaman : 2')
+            ->assertViewHas('projects', fn ($paginator) => $paginator->count() === 10 && $paginator->firstItem() === 11);
+
+        $this->get(route('projects.index', ['per_page' => 5, 'search' => 'Project']))
+            ->assertOk()
+            ->assertSee('Data Per Halaman : 5')
+            ->assertSee('search=Project', false)
+            ->assertViewHas('projects', fn ($paginator) => $paginator->count() === 5);
+
+        $this->get(route('projects.index', ['page' => 99]))
+            ->assertOk()
+            ->assertSee('Project tidak ditemukan.');
     }
 }
