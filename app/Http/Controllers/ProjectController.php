@@ -52,11 +52,12 @@ class ProjectController extends Controller
 
         $latestProjects = Project::published()->latest('id')->take(5)->get();
         $authors = Project::select('author')
+            ->when(! $isAdmin, fn ($q) => $q->published())
             ->distinct()
             ->whereNotNull('author')
             ->orderBy('author')
             ->pluck('author');
-        $trashedCount = Project::onlyTrashed()->count();
+        $trashedCount = $isAdmin ? Project::onlyTrashed()->count() : 0;
 
         return view('projects.index', compact(
             'projects',
