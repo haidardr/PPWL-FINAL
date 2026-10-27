@@ -1132,6 +1132,70 @@ a {
 }
 
 /* =========================================================================
+   AUTH NAVBAR, CHECKBOX & LOGIN SURFACE (PERTEMUAN 9)
+   ========================================================================= */
+
+.nav-divider {
+    width: 1px;
+    height: 20px;
+    background-color: var(--color-border);
+    margin: 0 6px;
+}
+
+.nav-logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.nav-logout-form .btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.form-checkbox label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.form-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-height: 0;
+    padding: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.auth-container {
+    max-width: 440px;
+    margin: 24px auto 0;
+}
+
+.auth-container h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.auth-container .project-form {
+    max-width: 100%;
+}
+
+.auth-container .form-actions .btn {
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .nav-divider {
+        display: none;
+    }
+}
+
+/* =========================================================================
    FOOTER
    ========================================================================= */
 

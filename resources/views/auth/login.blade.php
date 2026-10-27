@@ -3,6 +3,7 @@
 @section('content')
 <section class="page-section">
   <div class="container">
+    <div class="auth-container">
     <h1>Login</h1>
     <form action="{{ route('login') }}" method="POST" class="project-form">
       @csrf
@@ -44,6 +45,7 @@
         <button type="submit" class="btn">Login</button>
       </div>
     </form>
+    </div>
   </div>
 </section>
 @endsection

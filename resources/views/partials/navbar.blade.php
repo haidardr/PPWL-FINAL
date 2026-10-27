@@ -35,6 +35,8 @@
         </a>
       </li>
 
+      <li class="nav-divider" aria-hidden="true"></li>
+
       @auth
         <li>
           <a href="{{ route('profile.show') }}"
