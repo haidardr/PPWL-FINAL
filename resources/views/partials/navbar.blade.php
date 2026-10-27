@@ -35,6 +35,28 @@
         </a>
       </li>
 
+      @auth
+        <li>
+          <a href="{{ route('profile.show') }}"
+            class="{{ request()->routeIs('profile.show') ? 'active' : '' }}">
+            {{ Auth::user()->name }}
+          </a>
+        </li>
+        <li>
+          <form action="{{ route('logout') }}" method="POST" class="nav-logout-form">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
+          </form>
+        </li>
+      @else
+        <li>
+          <a href="{{ route('login') }}"
+            class="{{ request()->routeIs('login') ? 'active' : '' }}">
+            Login
+          </a>
+        </li>
+      @endauth
+
     </ul>
 
   </div>
