@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProjectSeeder;
 use Database\Seeders\RandomProjectSeeder;
@@ -12,6 +13,11 @@ use Tests\TestCase;
 class ProjectTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function actingAsAdmin(): self
+    {
+        return $this->actingAs(User::factory()->create(['role' => 'admin']));
+    }
 
     public function test_seeder_creates_20_projects(): void
     {
@@ -25,15 +31,17 @@ class ProjectTest extends TestCase
         $this->get(route('home'))->assertOk();
         $this->get(route('about'))->assertOk();
         $this->get(route('education'))->assertOk();
-        $this->get(route('projects.index'))->assertOk();
-        $this->get(route('projects.create'))->assertOk();
+
+        $this->actingAsAdmin()->get(route('projects.index'))->assertOk();
+        $this->actingAsAdmin()->get(route('projects.create'))->assertOk();
     }
 
     public function test_projects_index_displays_latest_five_and_stats(): void
     {
         $this->seed(ProjectSeeder::class);
 
-        $this->get(route('projects.index'))
+        $this->actingAsAdmin()
+            ->get(route('projects.index'))
             ->assertOk()
             ->assertSee('5 Project Terbaru')
             ->assertSee('Sistem Pengaduan Fasilitas Kampus')
@@ -60,18 +68,21 @@ class ProjectTest extends TestCase
             'price' => 4500000,
         ]);
 
-        $this->get(route('projects.index', ['author' => 'Nadia Putri']))
+        $this->actingAsAdmin()
+            ->get(route('projects.index', ['author' => 'Nadia Putri']))
             ->assertOk()
             ->assertSee('Portal Berita Kampus')
             ->assertViewHas('projects', fn ($projects) => $projects->count() === 1 && $projects->first()->title === 'Portal Berita Kampus');
 
-        $this->get(route('projects.index', ['search' => 'Kasir']))
+        $this->actingAsAdmin()
+            ->get(route('projects.index', ['search' => 'Kasir']))
             ->assertOk()
             ->assertSee('Aplikasi Kasir Toko')
             ->assertSee('value="Kasir"', false)
             ->assertViewHas('projects', fn ($projects) => $projects->count() === 1 && $projects->first()->title === 'Aplikasi Kasir Toko');
 
-        $this->get(route('projects.index', ['search' => 'TidakAdaProjectIni']))
+        $this->actingAsAdmin()
+            ->get(route('projects.index', ['search' => 'TidakAdaProjectIni']))
             ->assertOk()
             ->assertSee('Project tidak ditemukan.')
             ->assertSee('value="TidakAdaProjectIni"', false);
@@ -79,14 +90,14 @@ class ProjectTest extends TestCase
 
     public function test_store_validates_min_lengths_and_creates_project_with_flash(): void
     {
-        $this->post(route('projects.store'), [
+        $this->actingAsAdmin()->post(route('projects.store'), [
             'title' => 'Abc',
             'description' => 'Pendek',
             'author' => 'Haidar',
             'price' => 100000,
         ])->assertSessionHasErrors(['title', 'description']);
 
-        $response = $this->post(route('projects.store'), [
+        $response = $this->actingAsAdmin()->post(route('projects.store'), [
             'title' => 'Project Baru Keren',
             'description' => 'Deskripsi project baru yang cukup panjang.',
             'tech' => 'Laravel',
@@ -110,11 +121,13 @@ class ProjectTest extends TestCase
             'price' => 1500000,
         ]);
 
-        $this->get(route('projects.edit', $project->id))
+        $this->actingAsAdmin()
+            ->get(route('projects.edit', $project->id))
             ->assertOk()
             ->assertSee('Project Awal');
 
-        $this->put(route('projects.update', $project->id), [
+        $this->actingAsAdmin()
+            ->put(route('projects.update', $project->id), [
             'title' => 'Project Diperbarui',
             'description' => 'Deskripsi baru setelah diperbarui.',
             'tech' => 'Laravel · Vite',
@@ -127,7 +140,8 @@ class ProjectTest extends TestCase
 
         $this->assertDatabaseHas('projects', ['title' => 'Project Diperbarui', 'status' => 'draft']);
 
-        $this->delete(route('projects.destroy', $project->id))
+        $this->actingAsAdmin()
+            ->delete(route('projects.destroy', $project->id))
             ->assertRedirect(route('projects.index'))
             ->assertSessionHas('success', 'Project dipindahkan ke Trash.');
 
@@ -148,11 +162,13 @@ class ProjectTest extends TestCase
 
         $project->delete();
 
-        $this->get(route('projects.trash'))
+        $this->actingAsAdmin()
+            ->get(route('projects.trash'))
             ->assertOk()
             ->assertSee('Project Dengan Spasi');
 
-        $this->patch(route('projects.restore', $project->id))
+        $this->actingAsAdmin()
+            ->patch(route('projects.restore', $project->id))
             ->assertRedirect(route('projects.trash'))
             ->assertSessionHas('success', 'Project berhasil dipulihkan.');
 
@@ -160,7 +176,8 @@ class ProjectTest extends TestCase
 
         $project->delete();
 
-        $this->delete(route('projects.force-delete', $project->id))
+        $this->actingAsAdmin()
+            ->delete(route('projects.force-delete', $project->id))
             ->assertRedirect(route('projects.trash'))
             ->assertSessionHas('success', 'Project dihapus permanen.');
 
@@ -201,25 +218,29 @@ class ProjectTest extends TestCase
     {
         $this->seed(RandomProjectSeeder::class);
 
-        $this->get(route('projects.index'))
+        $this->actingAsAdmin()
+            ->get(route('projects.index'))
             ->assertOk()
             ->assertSee('Halaman : 1')
             ->assertSee('Jumlah Data : 25')
             ->assertSee('Data Per Halaman : 10')
             ->assertViewHas('projects', fn ($paginator) => $paginator->count() === 10 && $paginator->firstItem() === 1);
 
-        $this->get(route('projects.index', ['page' => 2]))
+        $this->actingAsAdmin()
+            ->get(route('projects.index', ['page' => 2]))
             ->assertOk()
             ->assertSee('Halaman : 2')
             ->assertViewHas('projects', fn ($paginator) => $paginator->count() === 10 && $paginator->firstItem() === 11);
 
-        $this->get(route('projects.index', ['per_page' => 5, 'search' => 'Project']))
+        $this->actingAsAdmin()
+            ->get(route('projects.index', ['per_page' => 5, 'search' => 'Project']))
             ->assertOk()
             ->assertSee('Data Per Halaman : 5')
             ->assertSee('search=Project', false)
             ->assertViewHas('projects', fn ($paginator) => $paginator->count() === 5);
 
-        $this->get(route('projects.index', ['page' => 99]))
+        $this->actingAsAdmin()
+            ->get(route('projects.index', ['page' => 99]))
             ->assertOk()
             ->assertSee('Project tidak ditemukan.');
     }
