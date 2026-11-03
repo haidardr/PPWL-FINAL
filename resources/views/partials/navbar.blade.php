@@ -39,6 +39,12 @@
 
       @auth
         <li>
+          <a href="{{ route('dashboard') }}"
+            class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            Dashboard
+          </a>
+        </li>
+        <li>
           <a href="{{ route('profile.show') }}"
             class="{{ request()->routeIs('profile.show') ? 'active' : '' }}">
             {{ Auth::user()->name }}

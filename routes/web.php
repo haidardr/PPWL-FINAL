@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,7 @@ Route::get('/projects', [ProjectController::class, 'index'])->name('projects.ind
 
 // Wajib login
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/profile-saya', fn () => view('profile.show'))->name('profile.show');
 
     Route::middleware('admin')->group(function () {
