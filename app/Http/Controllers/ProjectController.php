@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProjectController extends Controller
 {
@@ -93,6 +94,7 @@ class ProjectController extends Controller
             'author' => 'required|string|max:120',
             'price' => 'required|integer|min:0',
             'status' => 'required|in:draft,published',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=400,min_height=300',
         ]);
     }
 
@@ -102,6 +104,10 @@ class ProjectController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validateProject($request);
+
+        if ($request->hasFile('thumbnail')) {
+            $validated['thumbnail'] = $request->file('thumbnail')->store('projects/thumbnails', 'public');
+        }
 
         Project::create($validated);
 
@@ -115,7 +121,7 @@ class ProjectController extends Controller
      */
     public function show(string $id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::with('images')->findOrFail($id);
 
         return view('projects.show', compact('project'));
     }
@@ -138,6 +144,14 @@ class ProjectController extends Controller
         $validated = $this->validateProject($request);
 
         $project = Project::findOrFail($id);
+
+        if ($request->hasFile('thumbnail')) {
+            if ($project->thumbnail) {
+                Storage::disk('public')->delete($project->thumbnail);
+            }
+            $validated['thumbnail'] = $request->file('thumbnail')->store('projects/thumbnails', 'public');
+        }
+
         $project->update($validated);
 
         return redirect()
@@ -186,7 +200,16 @@ class ProjectController extends Controller
      */
     public function forceDelete(string $id)
     {
-        $project = Project::onlyTrashed()->findOrFail($id);
+        $project = Project::onlyTrashed()->with('images')->findOrFail($id);
+
+        if ($project->thumbnail) {
+            Storage::disk('public')->delete($project->thumbnail);
+        }
+
+        foreach ($project->images as $image) {
+            Storage::disk('public')->delete($image->image);
+        }
+
         $project->forceDelete();
 
         return redirect()
