@@ -4,7 +4,7 @@
 <section class="page-section">
   <div class="container">
     <h1>Edit Project</h1>
-    <form action="{{ route('projects.update', $project->id) }}" method="POST" class="project-form">
+    <form action="{{ route('projects.update', $project->id) }}" method="POST" enctype="multipart/form-data" class="project-form">
       @csrf
       @method('PUT')
 
@@ -85,6 +85,21 @@
           <option value="draft" {{ old('status', $project->status) === 'draft' ? 'selected' : '' }}>Draft</option>
         </select>
         @error('status')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <div class="form-group">
+        <label for="thumbnail">Thumbnail (opsional, min 400x300)</label>
+        @if ($project->thumbnail)
+          <img
+            src="{{ asset('storage/' . $project->thumbnail) }}"
+            alt="{{ $project->title }}"
+            class="project-thumb-preview"
+          >
+        @endif
+        <input type="file" id="thumbnail" name="thumbnail" accept="image/*">
+        @error('thumbnail')
           <p class="form-error">{{ $message }}</p>
         @enderror
       </div>

@@ -4,7 +4,7 @@
 <section class="page-section">
   <div class="container">
     <h1>Tambah Project</h1>
-    <form action="{{ route('projects.store') }}" method="POST" class="project-form">
+    <form action="{{ route('projects.store') }}" method="POST" enctype="multipart/form-data" class="project-form">
       @csrf
       <div class="form-group">
         <label for="title">Title</label>
@@ -84,6 +84,14 @@
           <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>Draft</option>
         </select>
         @error('status')
+          <p class="form-error">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <div class="form-group">
+        <label for="thumbnail">Thumbnail (opsional, min 400x300)</label>
+        <input type="file" id="thumbnail" name="thumbnail" accept="image/*">
+        @error('thumbnail')
           <p class="form-error">{{ $message }}</p>
         @enderror
       </div>
