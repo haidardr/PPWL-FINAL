@@ -26,10 +26,12 @@ class ProjectGalleryController extends Controller
             ]);
         }
 
+        $nextOrder = ($project->images()->max('sort_order') ?? -1) + 1;
+
         foreach ($request->file('images') as $index => $file) {
             $project->images()->create([
                 'image' => $file->store('projects/gallery', 'public'),
-                'sort_order' => $existingCount + $index,
+                'sort_order' => $nextOrder + $index,
             ]);
         }
 

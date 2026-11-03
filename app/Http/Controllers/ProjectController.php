@@ -150,6 +150,9 @@ class ProjectController extends Controller
                 Storage::disk('public')->delete($project->thumbnail);
             }
             $validated['thumbnail'] = $request->file('thumbnail')->store('projects/thumbnails', 'public');
+        } elseif ($request->boolean('remove_thumbnail') && $project->thumbnail) {
+            Storage::disk('public')->delete($project->thumbnail);
+            $validated['thumbnail'] = null;
         }
 
         $project->update($validated);

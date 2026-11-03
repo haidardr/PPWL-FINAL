@@ -95,6 +95,7 @@
           <thead>
             <tr>
               <th>No</th>
+              <th>Thumbnail</th>
               <th>Judul</th>
               <th>Klien</th>
               <th>Status</th>
@@ -107,6 +108,19 @@
             @foreach ($projects as $index => $project)
               <tr>
                 <td>{{ $projects->firstItem() + $index }}</td>
+                <td>
+                  <a href="{{ route('projects.show', $project->id) }}" class="table-thumb-link">
+                    @if ($project->thumbnail)
+                      <img
+                        src="{{ asset('storage/' . $project->thumbnail) }}"
+                        alt="{{ $project->title }}"
+                        class="table-thumb"
+                      >
+                    @else
+                      <span class="table-thumb-placeholder" aria-hidden="true">No Img</span>
+                    @endif
+                  </a>
+                </td>
                 <td>
                   <a href="{{ route('projects.show', $project->id) }}" class="project-link">
                     <strong>{{ $project->title }}</strong>

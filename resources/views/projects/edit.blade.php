@@ -89,20 +89,17 @@
         @enderror
       </div>
 
-      <div class="form-group">
-        <label for="thumbnail">Thumbnail (opsional, min 400x300)</label>
-        @if ($project->thumbnail)
-          <img
-            src="{{ asset('storage/' . $project->thumbnail) }}"
-            alt="{{ $project->title }}"
-            class="project-thumb-preview"
-          >
-        @endif
-        <input type="file" id="thumbnail" name="thumbnail" accept="image/*">
-        @error('thumbnail')
-          <p class="form-error">{{ $message }}</p>
-        @enderror
-      </div>
+      <x-photo-upload-field
+        name="thumbnail"
+        id="thumbnail"
+        label="Thumbnail (opsional, min 400x300)"
+        :max-size-mb="2"
+        :min-width="400"
+        :min-height="300"
+        :current-url="$project->thumbnail ? asset('storage/' . $project->thumbnail) : null"
+        :current-name="$project->title"
+        remove-input-name="remove_thumbnail"
+      />
 
       <div class="form-actions">
         <button type="submit" class="btn">Simpan Perubahan</button>

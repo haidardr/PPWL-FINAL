@@ -88,13 +88,14 @@
         @enderror
       </div>
 
-      <div class="form-group">
-        <label for="thumbnail">Thumbnail (opsional, min 400x300)</label>
-        <input type="file" id="thumbnail" name="thumbnail" accept="image/*">
-        @error('thumbnail')
-          <p class="form-error">{{ $message }}</p>
-        @enderror
-      </div>
+      <x-photo-upload-field
+        name="thumbnail"
+        id="thumbnail"
+        label="Thumbnail (opsional, min 400x300)"
+        :max-size-mb="2"
+        :min-width="400"
+        :min-height="300"
+      />
 
       <div class="form-actions">
         <button type="submit" class="btn">Simpan</button>
