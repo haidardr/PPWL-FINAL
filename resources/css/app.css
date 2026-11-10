@@ -1489,28 +1489,50 @@ a {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
+/* =========================================================================
+   RESULT COUNT & TECHNOLOGY CHECKBOX GROUP (PERTEMUAN 11)
+   ========================================================================= */
+
 .result-count {
-    font-size: 14px;
-    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-muted);
     margin-bottom: 12px;
 }
 
 .checkbox-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px;
 }
 
 .checkbox-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
     font-weight: 500;
-    font-size: 14px;
+    font-size: 13.5px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.checkbox-item:hover {
+    border-color: var(--color-border-strong);
+    background-color: var(--color-surface);
 }
 
 .checkbox-item input[type="checkbox"] {
-    width: auto;
+    width: 15px;
+    height: 15px;
+    min-height: 0;
+    padding: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
 }
 
 /* =========================================================================
