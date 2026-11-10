@@ -1489,6 +1489,30 @@ a {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
+.result-count {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.checkbox-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: auto;
+}
+
 /* =========================================================================
    STATUS BADGES (PERTEMUAN 7)
    ========================================================================= */

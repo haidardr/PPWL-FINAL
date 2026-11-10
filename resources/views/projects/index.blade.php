@@ -5,12 +5,14 @@
   <div class="container">
     <div class="section-header">
       <h1>My Projects</h1>
-      <div class="form-actions">
-        <a href="{{ route('projects.trash') }}" class="btn btn-secondary">
-          Trash ({{ $trashedCount }})
-        </a>
-        <a href="{{ route('projects.create') }}" class="btn">Tambah Project</a>
-      </div>
+      @if (auth()->user()?->role === 'admin')
+        <div class="form-actions">
+          <a href="{{ route('projects.trash') }}" class="btn btn-secondary">
+            Trash ({{ $trashedCount }})
+          </a>
+          <a href="{{ route('projects.create') }}" class="btn">Tambah Project</a>
+        </div>
+      @endif
     </div>
 
     @if (session('success'))
@@ -23,7 +25,7 @@
         @forelse ($latestProjects as $latest)
           <div class="project-card latest-card">
             <h3>
-              <a href="{{ route('projects.show', $latest->id) }}" class="project-link">
+              <a href="{{ route('projects.show', $latest) }}" class="project-link">
                 {{ $latest->title }}
               </a>
             </h3>
@@ -38,6 +40,30 @@
 
     <form action="{{ route('projects.index') }}" method="GET" class="filter-bar">
       <div class="filter-group">
+        <label for="category">Kategori</label>
+        <select name="category" id="category" onchange="this.form.submit()">
+          <option value="">Semua Kategori</option>
+          @foreach ($categories as $category)
+            <option value="{{ $category->slug }}" {{ $selectedCategory === $category->slug ? 'selected' : '' }}>
+              {{ $category->name }}
+            </option>
+          @endforeach
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="technology">Teknologi</label>
+        <select name="technology" id="technology" onchange="this.form.submit()">
+          <option value="">Semua Teknologi</option>
+          @foreach ($technologies as $technology)
+            <option value="{{ $technology->slug }}" {{ $selectedTechnology === $technology->slug ? 'selected' : '' }}>
+              {{ $technology->name }}
+            </option>
+          @endforeach
+        </select>
+      </div>
+
+      <div class="filter-group">
         <label for="author">Filter Klien</label>
         <select name="author" id="author" onchange="this.form.submit()">
           <option value="">Semua Klien</option>
@@ -49,12 +75,24 @@
         </select>
       </div>
 
+      @if (auth()->user()?->role === 'admin')
+        <div class="filter-group">
+          <label for="status">Status</label>
+          <select name="status" id="status" onchange="this.form.submit()">
+            <option value="">Semua Status</option>
+            <option value="published" {{ $selectedStatus === 'published' ? 'selected' : '' }}>Published</option>
+            <option value="draft" {{ $selectedStatus === 'draft' ? 'selected' : '' }}>Draft</option>
+          </select>
+        </div>
+      @endif
+
       <div class="filter-group">
-        <label for="status">Status</label>
-        <select name="status" id="status" onchange="this.form.submit()">
-          <option value="">Semua Status</option>
-          <option value="published" {{ $selectedStatus === 'published' ? 'selected' : '' }}>Published</option>
-          <option value="draft" {{ $selectedStatus === 'draft' ? 'selected' : '' }}>Draft</option>
+        <label for="sort">Urutkan</label>
+        <select name="sort" id="sort" onchange="this.form.submit()">
+          <option value="terbaru" {{ $sort === 'terbaru' ? 'selected' : '' }}>Terbaru</option>
+          <option value="terlama" {{ $sort === 'terlama' ? 'selected' : '' }}>Terlama</option>
+          <option value="az" {{ $sort === 'az' ? 'selected' : '' }}>Judul A-Z</option>
+          <option value="tanggal" {{ $sort === 'tanggal' ? 'selected' : '' }}>Tanggal Project</option>
         </select>
       </div>
 
@@ -75,15 +113,17 @@
             name="search"
             id="search"
             value="{{ $search }}"
-            placeholder="Cari judul project..."
+            placeholder="Cari judul atau deskripsi..."
           >
           <button type="submit" class="btn">Cari</button>
-          @if ($selectedAuthor || $selectedStatus || $search || $perPage !== 10)
+          @if ($selectedAuthor || $selectedStatus || $selectedCategory || $selectedTechnology || $search || $sort !== 'terbaru' || $perPage !== 10)
             <a href="{{ route('projects.index') }}" class="btn btn-secondary">Reset</a>
           @endif
         </div>
       </div>
     </form>
+
+    <p class="result-count">{{ $projects->total() }} hasil ditemukan</p>
 
     @if ($projects->isEmpty())
       <div class="empty-state">
@@ -97,11 +137,16 @@
               <th>No</th>
               <th>Thumbnail</th>
               <th>Judul</th>
+              <th>Kategori</th>
               <th>Klien</th>
-              <th>Status</th>
-              <th>Tech</th>
+              @if (auth()->user()?->role === 'admin')
+                <th>Status</th>
+              @endif
+              <th>Teknologi</th>
               <th>Harga</th>
-              <th>Aksi</th>
+              @if (auth()->user()?->role === 'admin')
+                <th>Aksi</th>
+              @endif
             </tr>
           </thead>
           <tbody>
@@ -109,7 +154,7 @@
               <tr>
                 <td>{{ $projects->firstItem() + $index }}</td>
                 <td>
-                  <a href="{{ route('projects.show', $project->id) }}" class="table-thumb-link">
+                  <a href="{{ route('projects.show', $project) }}" class="table-thumb-link">
                     @if ($project->thumbnail)
                       <img
                         src="{{ asset('storage/' . $project->thumbnail) }}"
@@ -122,26 +167,31 @@
                   </a>
                 </td>
                 <td>
-                  <a href="{{ route('projects.show', $project->id) }}" class="project-link">
+                  <a href="{{ route('projects.show', $project) }}" class="project-link">
                     <strong>{{ $project->title }}</strong>
                   </a>
                 </td>
+                <td>{{ $project->category?->name ?? '-' }}</td>
                 <td>{{ $project->author }}</td>
-                <td><span class="badge badge-{{ $project->status }}">{{ $project->status }}</span></td>
-                <td>{{ $project->tech ?? '-' }}</td>
+                @if (auth()->user()?->role === 'admin')
+                  <td><span class="badge badge-{{ $project->status }}">{{ $project->status }}</span></td>
+                @endif
+                <td>{{ $project->technologies->isNotEmpty() ? $project->technologies->pluck('name')->join(', ') : ($project->tech ?? '-') }}</td>
                 <td>Rp {{ number_format($project->price, 0, ',', '.') }}</td>
-                <td class="table-actions">
-                  <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-sm">Edit</a>
-                  <form
-                    action="{{ route('projects.destroy', $project->id) }}"
-                    method="POST"
-                    onsubmit="return confirm('Yakin ingin menghapus project ini?')"
-                  >
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                  </form>
-                </td>
+                @if (auth()->user()?->role === 'admin')
+                  <td class="table-actions">
+                    <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-sm">Edit</a>
+                    <form
+                      action="{{ route('projects.destroy', $project->id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Yakin ingin menghapus project ini?')"
+                    >
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                    </form>
+                  </td>
+                @endif
               </tr>
             @endforeach
           </tbody>

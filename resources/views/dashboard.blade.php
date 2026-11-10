@@ -22,7 +22,7 @@
         @forelse ($latestProjects as $project)
           <div class="project-card latest-card">
             <h3>
-              <a href="{{ route('projects.show', $project->id) }}" class="project-link">
+              <a href="{{ route('projects.show', $project) }}" class="project-link">
                 {{ $project->title }}
               </a>
             </h3>
