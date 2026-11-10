@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Project;
+use Illuminate\Support\Str;
 
 class ProjectObserver
 {
@@ -13,6 +14,19 @@ class ProjectObserver
     {
         $project->title = trim($project->title);
         $project->status ??= 'published';
+
+        if (empty($project->slug)) {
+            $base = Str::slug($project->title) ?: 'project';
+            $slug = $base;
+            $counter = 2;
+
+            while (Project::withTrashed()->where('slug', $slug)->exists()) {
+                $slug = "{$base}-{$counter}";
+                $counter++;
+            }
+
+            $project->slug = $slug;
+        }
     }
 
     /**

@@ -2,10 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
+use App\Models\Technology;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -33,6 +36,20 @@ class DatabaseSeeder extends Seeder
                 'role' => 'user',
             ]
         );
+
+        foreach (['Web Application', 'Landing Page', 'Dashboard', 'API Service'] as $name) {
+            Category::updateOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name]
+            );
+        }
+
+        foreach (['Laravel', 'PHP', 'JavaScript', 'MySQL', 'Tailwind CSS'] as $name) {
+            Technology::updateOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name]
+            );
+        }
 
         $this->call([
             ProjectSeeder::class,

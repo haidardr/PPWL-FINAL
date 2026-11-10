@@ -2,8 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Project;
+use App\Models\Technology;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class ProjectSeeder extends Seeder
 {
@@ -12,7 +16,11 @@ class ProjectSeeder extends Seeder
      */
     public function run(): void
     {
-        Project::truncate();
+        DB::table('project_technology')->delete();
+        Project::withTrashed()->forceDelete();
+
+        $categories = Category::pluck('id');
+        $technologies = Technology::pluck('id');
 
         $projects = [
             [
@@ -157,8 +165,18 @@ class ProjectSeeder extends Seeder
             ],
         ];
 
-        foreach ($projects as $project) {
-            Project::create($project);
+        foreach ($projects as $index => $project) {
+            $project['slug'] = Str::slug($project['title']);
+            $project['category_id'] = $categories->isNotEmpty() ? $categories[$index % $categories->count()] : null;
+            $project['short_description'] = str($project['description'])->limit(90)->toString();
+            $project['project_date'] = now()->subDays($index * 7)->toDateString();
+            $project['is_featured'] = $index < 3;
+
+            $created = Project::create($project);
+
+            if ($technologies->isNotEmpty()) {
+                $created->technologies()->sync($technologies->random(min(2, $technologies->count()))->all());
+            }
         }
     }
 }

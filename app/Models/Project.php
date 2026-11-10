@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -13,13 +15,38 @@ class Project extends Model
 
     protected $fillable = [
         'title',
+        'slug',
+        'category_id',
+        'short_description',
         'description',
         'tech',
         'author',
         'price',
         'status',
         'thumbnail',
+        'project_date',
+        'is_featured',
+        'project_url',
+        'repository_url',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'project_date' => 'date',
+            'is_featured' => 'boolean',
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function technologies(): BelongsToMany
+    {
+        return $this->belongsToMany(Technology::class);
+    }
 
     public function images(): HasMany
     {
@@ -33,7 +60,11 @@ class Project extends Model
 
     public function scopeSearch(Builder $query, string $keyword): Builder
     {
-        return $query->where('title', 'like', "%{$keyword}%");
+        return $query->where(function (Builder $w) use ($keyword) {
+            $w->where('title', 'like', "%{$keyword}%")
+                ->orWhere('short_description', 'like', "%{$keyword}%")
+                ->orWhere('description', 'like', "%{$keyword}%");
+        });
     }
 
     public function scopePublished(Builder $query): Builder
