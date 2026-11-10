@@ -31,6 +31,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
 
 require __DIR__.'/auth.php';

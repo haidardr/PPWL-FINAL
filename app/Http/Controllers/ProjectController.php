@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Project;
+use App\Models\Technology;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ProjectController extends Controller
@@ -15,28 +18,25 @@ class ProjectController extends Controller
     {
         $selectedAuthor = $request->input('author');
         $selectedStatus = $request->input('status');
+        $selectedCategory = $request->input('category');
+        $selectedTechnology = $request->input('technology');
         $search = $request->input('search');
+        $sort = $request->query('sort', 'terbaru');
         $perPage = (int) $request->input('per_page', 10);
 
         if (! in_array($perPage, [5, 10, 25], true)) {
             $perPage = 10;
         }
 
-        $query = Project::query();
+        $isAdmin = $request->user()?->role === 'admin';
 
-        if ($selectedAuthor) {
-            $query->where('author', $selectedAuthor);
-        }
-
-        if ($selectedStatus === 'published') {
-            $query->published();
-        } elseif ($selectedStatus === 'draft') {
-            $query->where('status', 'draft');
-        }
-
-        if ($search) {
-            $query->search($search);
-        }
+        $query = Project::with(['category', 'technologies'])
+            ->when(! $isAdmin, fn ($q) => $q->published())
+            ->when($selectedAuthor, fn ($q, $a) => $q->where('author', $a))
+            ->when($isAdmin && $selectedStatus, fn ($q, $s) => $q->where('status', $s))
+            ->when($selectedCategory, fn ($q, $c) => $q->whereHas('category', fn ($w) => $w->where('slug', $c)))
+            ->when($selectedTechnology, fn ($q, $t) => $q->whereHas('technologies', fn ($w) => $w->where('slug', $t)))
+            ->when($search, fn ($q, $s) => $q->search($s));
 
         $stats = [
             'total' => (clone $query)->count(),
@@ -45,11 +45,22 @@ class ProjectController extends Controller
             'min_price' => (clone $query)->min('price') ?? 0,
         ];
 
-        $projects = $query
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->paginate($perPage)
-            ->withQueryString();
+        switch ($sort) {
+            case 'terlama':
+                $query->oldest('id');
+                break;
+            case 'az':
+                $query->orderBy('title');
+                break;
+            case 'tanggal':
+                $query->orderByDesc('project_date')->orderByDesc('id');
+                break;
+            default:
+                $query->latest('id');
+                break;
+        }
+
+        $projects = $query->paginate($perPage)->withQueryString();
 
         $latestProjects = Project::published()->latest('id')->take(5)->get();
         $authors = Project::select('author')
@@ -58,15 +69,22 @@ class ProjectController extends Controller
             ->whereNotNull('author')
             ->orderBy('author')
             ->pluck('author');
+        $categories = Cache::remember('portfolio.categories', 3600, fn () => Category::orderBy('name')->get());
+        $technologies = Cache::remember('portfolio.technologies', 3600, fn () => Technology::orderBy('name')->get());
         $trashedCount = $isAdmin ? Project::onlyTrashed()->count() : 0;
 
         return view('projects.index', compact(
             'projects',
             'latestProjects',
             'authors',
+            'categories',
+            'technologies',
             'selectedAuthor',
             'selectedStatus',
+            'selectedCategory',
+            'selectedTechnology',
             'search',
+            'sort',
             'perPage',
             'trashedCount',
             'stats'
@@ -78,7 +96,10 @@ class ProjectController extends Controller
      */
     public function create()
     {
-        return view('projects.create');
+        return view('projects.create', [
+            'categories' => Category::orderBy('name')->get(),
+            'technologies' => Technology::orderBy('name')->get(),
+        ]);
     }
 
     private function validateProject(Request $request): array
@@ -89,12 +110,20 @@ class ProjectController extends Controller
 
         return $request->validate([
             'title' => 'required|string|min:5|max:200',
+            'category_id' => 'nullable|exists:categories,id',
+            'short_description' => 'nullable|string|max:255',
             'description' => 'required|string|min:10',
             'tech' => 'nullable|string|max:200',
             'author' => 'required|string|max:120',
             'price' => 'required|integer|min:0',
             'status' => 'required|in:draft,published',
+            'project_date' => 'nullable|date',
+            'is_featured' => 'nullable|boolean',
+            'project_url' => 'nullable|url|max:255',
+            'repository_url' => 'nullable|url|max:255',
             'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=400,min_height=300',
+            'technologies' => 'nullable|array',
+            'technologies.*' => 'exists:technologies,id',
         ]);
     }
 
@@ -105,11 +134,17 @@ class ProjectController extends Controller
     {
         $validated = $this->validateProject($request);
 
+        $technologyIds = $validated['technologies'] ?? [];
+        unset($validated['technologies']);
+        $validated['is_featured'] = $request->boolean('is_featured');
+
         if ($request->hasFile('thumbnail')) {
             $validated['thumbnail'] = $request->file('thumbnail')->store('projects/thumbnails', 'public');
         }
 
-        Project::create($validated);
+        $project = Project::create($validated);
+        $project->technologies()->sync($technologyIds);
+        Cache::forget('portfolio.featured');
 
         return redirect()
             ->route('projects.index')
@@ -119,9 +154,11 @@ class ProjectController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Project $project)
     {
-        $project = Project::with('images')->findOrFail($id);
+        abort_if($project->status !== 'published' && request()->user()?->role !== 'admin', 404);
+
+        $project->load(['category', 'technologies', 'images']);
 
         return view('projects.show', compact('project'));
     }
@@ -131,9 +168,13 @@ class ProjectController extends Controller
      */
     public function edit(string $id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::with('technologies')->findOrFail($id);
 
-        return view('projects.edit', compact('project'));
+        return view('projects.edit', [
+            'project' => $project,
+            'categories' => Category::orderBy('name')->get(),
+            'technologies' => Technology::orderBy('name')->get(),
+        ]);
     }
 
     /**
@@ -144,6 +185,9 @@ class ProjectController extends Controller
         $validated = $this->validateProject($request);
 
         $project = Project::findOrFail($id);
+        $technologyIds = $validated['technologies'] ?? [];
+        unset($validated['technologies']);
+        $validated['is_featured'] = $request->boolean('is_featured');
 
         if ($request->hasFile('thumbnail')) {
             if ($project->thumbnail) {
@@ -156,6 +200,8 @@ class ProjectController extends Controller
         }
 
         $project->update($validated);
+        $project->technologies()->sync($technologyIds);
+        Cache::forget('portfolio.featured');
 
         return redirect()
             ->route('projects.index')
@@ -169,6 +215,7 @@ class ProjectController extends Controller
     {
         $project = Project::findOrFail($id);
         $project->delete();
+        Cache::forget('portfolio.featured');
 
         return redirect()
             ->route('projects.index')
@@ -192,6 +239,7 @@ class ProjectController extends Controller
     {
         $project = Project::onlyTrashed()->findOrFail($id);
         $project->restore();
+        Cache::forget('portfolio.featured');
 
         return redirect()
             ->route('projects.trash')
@@ -214,6 +262,7 @@ class ProjectController extends Controller
         }
 
         $project->forceDelete();
+        Cache::forget('portfolio.featured');
 
         return redirect()
             ->route('projects.trash')
