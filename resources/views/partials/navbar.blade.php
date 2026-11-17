@@ -35,6 +35,13 @@
         </a>
       </li>
 
+      <li>
+        <a href="{{ route('contact') }}"
+          class="{{ request()->routeIs('contact') ? 'active' : '' }}">
+          Contact
+        </a>
+      </li>
+
       <li class="nav-divider" aria-hidden="true"></li>
 
       @auth
@@ -44,6 +51,14 @@
             Dashboard
           </a>
         </li>
+        @if (Auth::user()->role === 'admin')
+          <li>
+            <a href="{{ route('contacts.index') }}"
+              class="{{ request()->routeIs('contacts.*') ? 'active' : '' }}">
+              Messages
+            </a>
+          </li>
+        @endif
         <li>
           <a href="{{ route('profile.show') }}"
             class="{{ request()->routeIs('profile.show') ? 'active' : '' }}">

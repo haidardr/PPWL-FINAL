@@ -14,6 +14,8 @@
       <x-stat-card label="Draft" :value="$draftProjects" color="stat-amber" />
       <x-stat-card label="Gallery Images" :value="$totalGalleryImages" color="stat-purple" />
       <x-stat-card label="Trash" :value="$trashedProjects" color="stat-red" />
+      <x-stat-card label="Messages" :value="$totalMessages" />
+      <x-stat-card label="Unread Messages" :value="$unreadMessages" color="stat-amber" />
     </div>
 
     <div class="latest-section">
