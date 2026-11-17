@@ -13,10 +13,7 @@ class ProjectController extends Controller
     {
         $projects = Project::with(['category', 'technologies'])
             ->published()
-            ->when($request->query('search'), fn ($q, $s) => $q->where(function ($w) use ($s) {
-                $w->where('title', 'like', "%{$s}%")
-                    ->orWhere('short_description', 'like', "%{$s}%");
-            }))
+            ->when($request->query('search'), fn ($q, $s) => $q->search($s))
             ->when($request->query('category'), fn ($q, $c) => $q->whereHas('category', fn ($w) => $w->where('slug', $c)))
             ->latest('id')
             ->paginate(9)
