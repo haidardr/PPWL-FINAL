@@ -39,7 +39,7 @@
                   </span>
                 </td>
                 <td>{{ $contact->created_at }}</td>
-                <td>
+                <td class="table-actions">
                   <a href="{{ route('contacts.show', $contact) }}" class="btn btn-sm">Baca</a>
                 </td>
               </tr>
