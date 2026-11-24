@@ -30,12 +30,19 @@
 </section>
 
 @if (isset($featured) && $featured->isNotEmpty())
-<section class="page-section">
+<section class="page-section featured-section">
   <div class="container">
     <h2>Featured Projects</h2>
     <div class="projects">
       @foreach ($featured as $project)
         <div class="project-card">
+          @if ($project->thumbnail)
+            <img
+              src="{{ asset('storage/' . $project->thumbnail) }}"
+              alt="{{ $project->title }}"
+              class="project-card-thumb"
+            >
+          @endif
           <h3>{{ $project->title }}</h3>
           <p>{{ $project->short_description ?: $project->description }}</p>
           @if ($project->category)
