@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/projects/{project}/gallery/{image}', [ProjectGalleryController::class, 'destroy'])->name('projects.gallery.destroy');
         Route::get('/contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
         Route::get('/contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
+        Route::post('/dashboard/cache-clear', [DashboardController::class, 'clearCache'])->name('dashboard.cache-clear');
     });
 });
 
