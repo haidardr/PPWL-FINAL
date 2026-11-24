@@ -3,12 +3,13 @@
 use App\Http\Controllers\ContactAdminController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectGalleryController;
 use Illuminate\Support\Facades\Route;
 
 // Publik
-Route::get('/', fn () => view('home'))->name('home');
+Route::get('/', [PortfolioController::class, 'home'])->name('home');
 Route::get('/about', fn () => view('about'))->name('about');
 Route::get('/education', fn () => view('education'))->name('education');
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');

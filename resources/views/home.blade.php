@@ -28,6 +28,25 @@
     </div>
   </div>
 </section>
+
+@if (isset($featured) && $featured->isNotEmpty())
+<section class="page-section">
+  <div class="container">
+    <h2>Featured Projects</h2>
+    <div class="projects">
+      @foreach ($featured as $project)
+        <div class="project-card">
+          <h3>{{ $project->title }}</h3>
+          <p>{{ $project->short_description ?: $project->description }}</p>
+          @if ($project->category)
+            <div class="project-tech">{{ $project->category->name }}</div>
+          @endif
+        </div>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
 @endsection
 
 
