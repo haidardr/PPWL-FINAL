@@ -1841,6 +1841,21 @@ a {
 }
 
 /* =========================================================================
+   CACHE STATUS PANEL & HOME FEATURED SECTION (PERTEMUAN 13)
+   ========================================================================= */
+
+.project-card .section-header {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-surface-subtle);
+}
+
+.project-card .section-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* =========================================================================
    FOOTER
    ========================================================================= */
 
